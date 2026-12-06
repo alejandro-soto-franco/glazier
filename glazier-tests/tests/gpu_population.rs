@@ -121,7 +121,7 @@ fn the_device_counters_match_the_lattice_they_wrote() {
 #[test]
 fn both_engines_lose_cells_at_the_rate_the_description_states() {
     // Two independent draws of the same rate, so the test asks each of them to
-    // land near the expected survival and compares neither with the other. At a hundred
+    // land near the expected fraction alive and compares neither with the other. At a hundred
     // cells the binomial spread is about five, and the band is three of those.
     let steps = 80u64;
     let rate = 0.01;
