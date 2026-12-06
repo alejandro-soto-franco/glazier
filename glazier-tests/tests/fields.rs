@@ -92,7 +92,7 @@ fn uptake_removes_what_secretion_adds() {
         sim.step();
     }
     // Uptake of one takes every owned site to zero after each secretion, so
-    // whatever survives is the part that diffused into the medium.
+    // what remains is the part that diffused into the medium.
     for (site, &label) in sim.lattice.labels.iter().enumerate() {
         if label != 0 {
             assert!(

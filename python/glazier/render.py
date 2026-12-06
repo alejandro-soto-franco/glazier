@@ -49,7 +49,7 @@ def render(
         ct, st = np.cos(shape.theta), np.sin(shape.theta)
 
         # A bounding box around the cell keeps the work proportional to cell
-        # area instead of to image area times cell count.
+        # area and not to image area times cell count.
         ys, xs = np.nonzero(labels == shape.label)
         pad = int(np.ceil(4.0 * nuclear_sigma * nuclear_aspect))
         y_lo, y_hi = max(ys.min() - pad, 0), min(ys.max() + pad + 1, height)

@@ -1,7 +1,7 @@
 """Figures for what the engines actually do.
 
 Each one is generated from a run made here, so the numbers on the page are the
-numbers the repository produces rather than any recollection of them.
+numbers the repository produces.
 """
 
 from __future__ import annotations
@@ -178,11 +178,11 @@ SPEED_SIZES = [64, 128, 256, 512, 1024, 2048, 4096]
 def speed_figure(steps: int = 100) -> None:
     """Wall clock against lattice size, both engines.
 
-    The numbers come from the `bench` example rather than from the binary,
-    because a device pays for loading its kernel on the first launch of a
-    process and that cost belongs to a run rather than to a sweep. The example
-    steps once before it starts the clock; the binary reports what a whole run
-    took, which is the honest number there and the wrong one here.
+    The numbers come from the `bench` example. A device pays for loading its
+    kernel on the first launch of a process, and that time belongs to a run
+    and not to a sweep. The example steps once before it starts the clock.
+    The binary reports what a whole run took, the right figure for a run and
+    the wrong one for a sweep.
     """
     # The sweep runs for minutes at the top end, so its table is kept and
     # reused unless the sizes change.
@@ -245,7 +245,7 @@ def circular_mean(values: np.ndarray, span: int) -> float:
 
 
 def unwrap(path: np.ndarray, span: int) -> np.ndarray:
-    """Follow a track across the seam instead of jumping back over it."""
+    """Follow a track across the seam without jumping back over it."""
     out = path.copy()
     for index in range(1, len(out)):
         for axis in range(2):

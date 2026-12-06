@@ -1,7 +1,7 @@
 //! Python bindings: read a description, run it, take the lattice back.
 //!
 //! The Python side reads the same Blueprint through `glazier.blueprint`, so
-//! `parse` exists to be compared against it rather than to be convenient. A
+//! `parse` exists for that comparison and not for convenience. A
 //! field that drifts between the two readers is the failure the exchange
 //! format exists to prevent.
 

@@ -157,7 +157,7 @@ fn main() -> ExitCode {
     };
 
     // A label whose volume reached zero is a cell that died, so the live count
-    // and the mean volume are taken over the survivors.
+    // and the mean volume are taken over the cells still alive.
     let live: Vec<u32> = volumes[1..].iter().copied().filter(|&v| v > 0).collect();
     let mean = if live.is_empty() {
         0.0
@@ -218,8 +218,8 @@ fn run_cpu(
     trace: bool,
     stepping: &mut f64,
 ) -> (Vec<u32>, Vec<u32>) {
-    // One row per step, so a figure can show what the run did rather than
-    // where it ended.
+    // One row per step, so a figure can show what the run did
+    // as well as where it ended.
     let mut rows = String::new();
     if trace {
         rows.push_str("step,cells,mean_volume");

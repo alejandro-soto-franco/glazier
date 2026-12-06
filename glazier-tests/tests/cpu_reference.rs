@@ -1,4 +1,4 @@
-//! What the serial engine has to satisfy before a parallel one is worth writing.
+//! Properties the serial engine satisfies as the reference for a parallel one.
 
 use glazier::Simulation;
 use glazier::rng::Xoshiro;

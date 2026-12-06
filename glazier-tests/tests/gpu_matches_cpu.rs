@@ -148,8 +148,8 @@ fn the_device_refuses_a_lattice_it_cannot_colour() {
     }
 }
 
-/// The length term prices a copy against a cell's major axis, which is a
-/// property of the whole cell rather than of the sites around the copy. The
+/// The length term prices a copy against a cell's major axis, a
+/// property of the whole cell and not of the sites around the copy. The
 /// device keeps running sums per cell to read it, rebuilt every step, so the
 /// test asks whether the tissue it produces is stretched the same way.
 #[test]
@@ -251,7 +251,7 @@ fn the_device_solves_a_field_the_way_the_serial_engine_does() {
     // Both sheets are confluent and secrete the same amount a step, so the
     // totals answer to the same balance of secretion, uptake and decay. The
     // lattices differ, since the two sweeps are different chains, so the
-    // agreement is a percentage rather than a bit pattern.
+    // agreement is a percentage and not a bit pattern.
     let gap = (device - serial).abs() / serial.max(device);
     assert!(gap < 0.02, "device {device} against serial {serial}");
 }

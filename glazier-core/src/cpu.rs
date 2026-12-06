@@ -84,8 +84,8 @@ pub struct Simulation {
     pub fields: Fields,
     /// Secretion and uptake per cell type.
     pub exchange: Vec<Exchange>,
-    /// Whether the moments are kept, read once rather than scanned on every
-    /// copy attempt.
+    /// Whether the moments are kept. The flag is read once and no copy attempt
+    /// scans for it.
     tracks_moments: bool,
     /// Whether the nematic term is on.
     has_nematic: bool,
@@ -115,7 +115,7 @@ impl Simulation {
         Self::tiled_grid(model, side, nx, ny, nz)
     }
 
-    /// Start a run from `nx` by `ny` square cells, leaving the rest medium.
+    /// Start a run from `nx` by `ny` square cells. The rest is medium.
     ///
     /// # Errors
     /// Whatever [`Model::validate`] reports.
@@ -235,7 +235,7 @@ impl Simulation {
 
     /// Energy change if site `target` took the label `new`.
     ///
-    /// The contact term counts only unlike-label bonds, which is the
+    /// The contact term counts only unlike-label bonds, the
     /// `(1 - delta)` factor of the Potts Hamiltonian. The volume term is the
     /// change in `lambda (V - V_target)^2` for the two cells involved.
     #[must_use]
@@ -307,7 +307,7 @@ impl Simulation {
     /// Change in the nematic energy of `label` when the site at `index` is
     /// added or removed.
     ///
-    /// A cell's nematic energy is `-lambda F . a`, with `F` the field summed
+    /// A cell's nematic energy is `-lambda * dot(F, a)`, with `F` the field summed
     /// over its sites and `a` its in-plane anisotropy, so an elongated cell
     /// lying along the field's director is favoured over one across it. A copy
     /// changes both `F`, by the field at the site, and `a`, through the
@@ -335,7 +335,7 @@ impl Simulation {
     /// drift.
     ///
     /// Both read the two sites a copy runs between, so both are properties of
-    /// the move rather than of the configuration and neither appears in
+    /// the move and not of the configuration, and neither appears in
     /// [`Simulation::energy`].
     #[must_use]
     pub fn move_work(&self, new: u32, old: u32, target: usize, source: usize) -> f64 {
@@ -372,11 +372,11 @@ impl Simulation {
 
     /// Work done against a chemical gradient by the cell gaining the site.
     ///
-    /// This is a property of the move rather than of the configuration: it
+    /// This is a property of the move and not of the configuration: it
     /// reads the field at the two sites the copy runs between, so it has no
     /// counterpart in [`Simulation::energy`] and cannot be checked by
-    /// recomputing a total. A positive sensitivity makes a move up the
-    /// gradient cheaper, which is what makes a cell climb it.
+    /// recomputing a total. A positive sensitivity lowers the work of a move up the
+    /// gradient, so a cell climbs it.
     #[must_use]
     pub fn chemotaxis_work(&self, new: u32, target: usize, source: usize) -> f64 {
         if new == 0 || self.model.chemotaxis.is_empty() {
@@ -616,7 +616,7 @@ impl Simulation {
     /// A dividing cell is cut by the line through its centroid perpendicular
     /// to its major axis, so the halves are the compact ones. A dying cell's
     /// sites become medium. Both change the boundary of every neighbour, so
-    /// the surfaces are recounted whenever either happens rather than patched.
+    /// the surfaces are recounted whenever either happens.
     pub fn divide_and_die(&mut self) -> (usize, usize) {
         let mut divided = 0usize;
         let mut died = 0usize;

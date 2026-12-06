@@ -8,7 +8,7 @@ fn model(sensitivity: f64) -> Model {
     Model {
         species: vec![Species {
             name: "attractant".into(),
-            // The gradient is imposed and held, so the species neither
+            // The gradient is imposed and fixed, so the species neither
             // diffuses nor decays and the test measures the cell alone.
             diffusion: 0.0,
             decay: 0.0,
@@ -111,7 +111,7 @@ fn the_work_reads_the_two_sites_the_copy_runs_between() {
     sim.fields.values[0][10] = 5.0;
     sim.fields.values[0][11] = 1.0;
 
-    // Moving into the richer site is cheap, and into the poorer one costly.
+    // Moving into the richer site lowers the work and into the poorer one raises it.
     assert!((sim.chemotaxis_work(1, 10, 11) + 8.0).abs() < 1e-12);
     assert!((sim.chemotaxis_work(1, 11, 10) - 8.0).abs() < 1e-12);
     // The medium follows nothing.

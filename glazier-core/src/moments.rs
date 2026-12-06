@@ -3,8 +3,8 @@
 //!
 //! Coordinates are unwrapped about the first site the cell was given, by
 //! minimum image, so a cell straddling the periodic edge still has a centroid
-//! and an axis. That holds while a cell stays smaller than half the lattice,
-//! which is the same condition the minimum image convention always carries.
+//! and an axis. That works while a cell stays smaller than half the lattice,
+//! the condition of the minimum image convention itself.
 //!
 //! The sums are three-dimensional throughout. A plane leaves every `z` at the
 //! same value, so the third variance is zero and the major axis comes out of

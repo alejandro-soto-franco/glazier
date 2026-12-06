@@ -11,7 +11,7 @@
 //! once per step, and a cell's volume is read before the step and written with
 //! an atomic during it, so several accepted copies on one cell within a colour
 //! each price their move against the same volume. The engines therefore agree
-//! in distribution rather than in trajectory, and the comparison in `tests/` is
+//! in distribution and not in trajectory, and the comparison in `tests/` is
 //! statistical.
 
 use cudarc::driver::{
@@ -26,8 +26,8 @@ const KERNEL: &str = r#"
 extern "C" {
 
 // A counter-based stream: the draw is a hash of where and when it is taken,
-// so no state is read or written. The SplitMix64 finaliser is the mixer, which
-// passes the usual statistical batteries on counter input and costs three
+// so no state is read or written. The SplitMix64 finaliser is the mixer. It
+// passes the usual statistical batteries on counter input at a cost of three
 // multiplies. Storing xoshiro state instead moved 64 bytes per site per colour,
 // which was more traffic than the lattice itself.
 __device__ __forceinline__ unsigned long long mix(unsigned long long z) {
@@ -61,7 +61,7 @@ __device__ __forceinline__ float fold(float d, float span) {
     return d;
 }
 
-// ---------------------------------------------------------------- population
+// Population.
 
 __global__ void cell_circular_sums(
     const unsigned int *__restrict__ labels,
@@ -249,7 +249,7 @@ __global__ void cell_nematic_sums(
 }
 
 // Each cell's centroid from its circular sums: the angle of the mean
-// (cos, sin) on each axis, mapped back onto that axis, which is single-valued
+// (cos, sin) on each axis, mapped back onto that axis. The result is single-valued
 // for a cell across the periodic edge. It runs on the device so the per-step
 // rebuild never waits for a copy to the host.
 __global__ void cell_centroids(
@@ -279,7 +279,7 @@ __global__ void fill_zero(float *__restrict__ values, int n)
 }
 
 // Running sums per cell, in the frame each cell's anchor sets. Rebuilt every
-// step, so the f32 accumulation only ever carries one step of rounding.
+// step, so the f32 accumulation spans one step of rounding.
 __global__ void cell_sums(
     const unsigned int *__restrict__ labels,
     const float *__restrict__ anchor,
@@ -309,7 +309,7 @@ __global__ void cell_sums(
     atomicAdd(&m[9], y * z);
 }
 
-// ---------------------------------------------------------------- fields
+// Fields.
 
 __global__ void field_diffuse(
     const float *__restrict__ values,
@@ -389,8 +389,8 @@ __device__ __forceinline__ bool one_piece(unsigned int present, const unsigned i
 }
 
 // Geometric mean of the activity over the sites of `label` around `site`,
-// counting the site itself. Zero as soon as one of them has forgotten, which
-// is what makes the memory a front rather than a haze.
+// counting the site itself. Zero as soon as one of them has forgotten, so
+// the memory is a sharp front.
 __device__ __forceinline__ float activity_mean(
     const float *__restrict__ activity,
     const unsigned int *__restrict__ labels,
@@ -431,7 +431,7 @@ __global__ void activity_decay(float *__restrict__ activity, int sites)
     activity[site] = v > 0.0f ? v - 1.0f : 0.0f;
 }
 
-// ---------------------------------------------------------------- the sweep
+// The sweep.
 
 __global__ void cpm_sweep(
     unsigned int *__restrict__ labels,
@@ -473,7 +473,7 @@ __global__ void cpm_sweep(
     float temperature,
     int colour, int step)
 {
-    // Same-colour targets are two apart on every axis, which is outside a
+    // Same-colour targets are two apart on every axis, outside a
     // twenty-six neighbourhood, so a colour's attempts are independent. A
     // plane needs four colours and a volume eight.
     int half_w = width / 2;
@@ -639,7 +639,7 @@ __global__ void cpm_sweep(
     }
 
     // Work against the gradient, read at the two sites the copy runs between.
-    // It is a property of the move rather than of the configuration, so it
+    // It is a property of the move and not of the configuration, so it
     // never appears in a total energy.
     if (new_label != 0 && n_species > 0) {
         int sites = width * height * depth;
@@ -721,7 +721,7 @@ __global__ void cpm_sweep(
 /// Errors from the GPU backend.
 #[derive(Debug)]
 pub enum GpuError {
-    /// A lattice side is odd, which the checkerboard split cannot cover.
+    /// A lattice side is odd and the checkerboard split cannot cover it.
     OddLattice(usize, usize, usize),
     /// The driver, the compiler or a launch reported a failure.
     Driver(String),
@@ -795,7 +795,7 @@ pub struct GpuSimulation {
     colours: i32,
     substeps: Vec<usize>,
     /// Cell types mirrored on the host, since a population decision is per
-    /// cell and the array is thousands of entries rather than millions.
+    /// cell and the array has thousands of entries, not millions.
     cell_type_host: Vec<u8>,
     rng: glazier_core::rng::Xoshiro,
     target_surface: CudaSlice<f32>,
@@ -949,7 +949,7 @@ impl GpuSimulation {
         let volume_host: Vec<i32> = sim.volume.iter().map(|&v| v as i32).collect();
 
         // Fields run species-major, so one species is a contiguous lattice and
-        // a diffusion launch reads a slice rather than a stride.
+        // a diffusion launch reads a slice and no stride.
         let sites = w * h * d;
         let offsets_host: Vec<i32> = sim
             .lattice
@@ -1276,7 +1276,7 @@ impl GpuSimulation {
     /// Both are rebuilt every step. A cell's anchor is its own centroid, so a
     /// cell straddling the periodic edge still has coordinates to accumulate
     /// against, and rebuilding bounds the f32 accumulation to one step of
-    /// rounding rather than a whole run's.
+    /// rounding, and not a whole run's.
     fn rebuild_running_moments(&mut self, block: u32) -> Result<(), GpuError> {
         let (w, h, d) = (self.model.width, self.model.height, self.model.depth);
         let sites = (w * h * d) as i32;
@@ -1356,7 +1356,7 @@ impl GpuSimulation {
     ///
     /// The reductions and the relabelling run on the device; the decisions
     /// cross to the host, where one entry per cell is thousands of numbers
-    /// rather than millions. A step where nothing divides and nothing dies
+    /// and not millions. A step where nothing divides and nothing dies
     /// still pays for the reductions, so a description with neither skips this
     /// entirely.
     fn run_population(&mut self, block: u32) -> Result<(), GpuError> {
@@ -1505,8 +1505,7 @@ impl GpuSimulation {
     /// Count every label's volume and surface from the lattice.
     ///
     /// Division and death both change the boundary of every neighbour, so the
-    /// counters are rebuilt rather than patched, exactly as the serial engine
-    /// rebuilds them.
+    /// counters are rebuilt exactly as the serial engine rebuilds them.
     fn recount_cells(&mut self, block: u32) -> Result<(), GpuError> {
         let labels = self.cell_type_host.len();
         self.volume = self.stream.alloc_zeros::<i32>(labels).map_err(driver)?;

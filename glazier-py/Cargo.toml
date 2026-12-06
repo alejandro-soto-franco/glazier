@@ -7,7 +7,7 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 rust-version.workspace = true
-# The wheel goes to PyPI; there is nothing here a crates.io consumer would use.
+# The wheel goes to PyPI. A crates.io consumer has no use for this crate.
 publish = false
 
 [lib]

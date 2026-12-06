@@ -5,26 +5,17 @@ Cellular Potts tissue simulation on the CPU and the GPU, in Rust.
 [![crates.io](https://img.shields.io/crates/v/glazier-cpm.svg)](https://crates.io/crates/glazier-cpm)
 [![docs.rs](https://docs.rs/glazier-cpm/badge.svg)](https://docs.rs/glazier-cpm)
 
-The facade crate re-exports `glazier-core`, adds `glazier-cuda` behind the
-`cuda` feature, and ships the `glazier` binary that runs a model description
-from JSON.
+The facade crate re-exports `glazier-core`, adds `glazier-cuda` behind the `cuda` feature, and ships the `glazier` binary that runs a JSON model description.
 
 ```bash
 cargo install glazier-cpm --features cuda
 glazier --model monolayer.json --out runs/gpu --engine gpu
 ```
 
-The crates.io name `glazier` belongs to an unrelated crate, so the package
-takes a suffix. The library and the binary keep the plain name.
+An unrelated crate owns the crates.io name `glazier`, so the package is `glazier-cpm`. The library and the binary keep the name `glazier`.
 
-The engine keeps a sheet or a block of cells on a periodic lattice under
-contact, volume, surface and length energies, with diffusing chemical fields,
-chemotaxis, persistent motility, division, death and a connectivity veto. The
-device runs every term the serial reference does, 304 times faster on a 4096 by
-4096 lattice.
+The engine simulates a sheet or a block of cells on a periodic lattice under contact, volume, surface and length energies. It adds diffusing chemical fields, chemotaxis, persistent motility, division, death and a connectivity veto. The device runs every term of the serial reference and is 304 times faster on a 4096 by 4096 lattice.
 
-Full documentation, figures and the exchange-format work are in the
-[repository](https://github.com/alejandro-soto-franco/glazier).
+The [repository](https://github.com/alejandro-soto-franco/glazier) has the full documentation and figures.
 
-Named after James Glazier, whose work with Graner and Hogeweg applied the
-Potts lattice to tissue.
+The name honours James Glazier, whose work with Graner and Hogeweg applied the Potts lattice to tissue.

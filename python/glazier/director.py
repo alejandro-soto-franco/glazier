@@ -26,8 +26,8 @@ def mid_plane(labels: np.ndarray) -> np.ndarray:
     """The middle layer of a label field, or the field itself if it is flat.
 
     Every measurement below reads a plane, since that is what a micrograph is.
-    A volume is therefore sliced rather than projected: a projection would
-    stack cells that never touched.
+    A volume is therefore sliced. A projection would stack cells that
+    never touched.
     """
     if labels.ndim == 3:
         return labels[labels.shape[0] // 2]

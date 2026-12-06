@@ -1,4 +1,4 @@
-"""The compiled engine, driven in process rather than through a file.
+"""The compiled engine, driven in process with no file in between.
 
 The binary and the module run the same code, so what matters here is that the
 bindings hand back a lattice of the stated shape with the stated cell count.

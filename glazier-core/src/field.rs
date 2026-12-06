@@ -2,12 +2,12 @@
 //!
 //! One value per site per species. A step diffuses and decays the field by
 //! explicit forward Euler, then lets every cell secrete into the sites it owns
-//! and take up from them, which is the order CompuCell3D's solver uses.
+//! and take up from them, the order CompuCell3D's solver uses.
 //!
 //! Explicit diffusion is stable while `D dt / dx^2` stays at or below
 //! `1 / (2 n)` for `n` dimensions, so a stated diffusion constant sets the
-//! number of sub-steps rather than the other way round: a model states physics
-//! and the engine finds a schedule that survives it.
+//! number of sub-steps. A model states physics and the engine finds a stable
+//! schedule.
 
 use crate::lattice::Lattice;
 
@@ -45,7 +45,7 @@ pub struct Fields {
     scratch: Vec<f64>,
 }
 
-/// The largest `D dt / dx^2` an explicit Laplacian survives, by dimension.
+/// The largest `D dt / dx^2` an explicit Laplacian keeps stable, by dimension.
 #[must_use]
 pub fn stability_limit(dimensions: usize) -> f64 {
     1.0 / (2.0 * dimensions.max(1) as f64)
@@ -108,8 +108,8 @@ impl Fields {
     }
 
     fn one_substep(&mut self, lattice: &Lattice, index: usize, d: f64, decay: f64) {
-        // The face neighbours alone, which is the Laplacian this scheme is
-        // stable for; a plane simply has no pair along the third axis.
+        // The face neighbours alone give the Laplacian this scheme is
+        // stable for. A plane has no pair along the third axis.
         let faces: &[(i64, i64, i64)] = if lattice.depth > 1 {
             &crate::lattice::ORDER1
         } else {

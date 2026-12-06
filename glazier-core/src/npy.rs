@@ -1,9 +1,8 @@
 //! A writer for the one NumPy array shape this crate produces.
 //!
-//! The label field crosses to Python as a file rather than through a binding,
-//! so the simulation side needs no Python at all and the analysis side needs no
-//! Rust. Only C-order `uint32` two-dimensional arrays are written, which is
-//! what a lattice is.
+//! The label field crosses to Python as a file. The simulation side needs no
+//! Python and the analysis side needs no Rust. Only C-order `uint32` two-dimensional arrays are written, the form of a
+//! lattice.
 
 use std::io::{self, Write};
 use std::path::Path;

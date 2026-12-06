@@ -6,8 +6,7 @@ agent is an off-lattice sphere with a force law. What transfers between them is
 the biology the description states: how many cells, how big each one is, how
 long the run lasts, and the seed. What does not transfer is the contact energy,
 which has no counterpart in a centre-based model, so the mapping states the
-adhesion and repulsion strengths outright in a `physicell` block rather than
-deriving them from anything.
+adhesion and repulsion strengths outright in a `physicell` block.
 
 Agent positions are rasterised onto the Blueprint's own lattice so the same
 measurements run on both.
@@ -88,8 +87,8 @@ def write_config(bp: Blueprint, out_dir: Path) -> Path:
     _set(definition, "phenotype/volume/total", volume_for_radius(radius))
     _set(definition, "phenotype/volume/nuclear", volume_for_radius(radius) * 0.2)
 
-    # Both division and death are switched off rather than left at the
-    # template's tissue-like rates. The comparison needs a fixed cell count.
+    # Division and death are switched off. The template's tissue-like rates
+    # would change the count. The comparison needs a fixed cell count.
     for duration in definition.findall("phenotype/cycle/phase_durations/duration"):
         duration.text = str(NO_DIVISION_MINUTES)
         duration.set("fixed_duration", "true")

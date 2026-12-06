@@ -3,8 +3,7 @@
 The description is parsed twice: by `glazier.blueprint` in Python and by the
 Rust engine, reached either through the compiled `glazier._native` module or
 through `glazier --check` on the binary. A field that drifts between the two
-readers is the failure the whole exchange format exists to prevent, so it is
-checked rather than assumed.
+readers is the failure the whole exchange format exists to prevent, so the test checks it.
 """
 
 from __future__ import annotations

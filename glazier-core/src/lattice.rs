@@ -64,7 +64,7 @@ pub const ORDER3: [(i64, i64, i64); 26] = {
 ///
 /// A plane has no `z` neighbours to reach, and counting them would make every
 /// site look like a boundary. Order 2 on a plane is therefore the eight Moore
-/// neighbours, which is what a two-dimensional model means by it.
+/// neighbours, the usual two-dimensional meaning of the order.
 #[must_use]
 pub fn offsets_for(order: u8, depth: usize) -> Vec<(i64, i64, i64)> {
     let all: &[(i64, i64, i64)] = match order {
@@ -89,8 +89,8 @@ pub fn offsets_for(order: u8, depth: usize) -> Vec<(i64, i64, i64)> {
 
 /// One coordinate folded into `[0, span)`.
 ///
-/// The common case is a coordinate one step outside the range, which two
-/// comparisons settle. Anything further away falls back to the remainder.
+/// Two comparisons settle the common case of a coordinate one step outside
+/// the range. Anything further away falls back to the remainder.
 #[inline]
 #[must_use]
 fn wrap(v: i64, span: usize) -> usize {
@@ -195,7 +195,7 @@ impl Lattice {
         next - 1
     }
 
-    /// Flat index of a site, wrapping every axis.
+    /// Flat index of a site, with every axis wrapped.
     ///
     /// The wrap is a comparison, since every caller steps by one neighbour
     /// offset from a coordinate already in range. A remainder is a division,

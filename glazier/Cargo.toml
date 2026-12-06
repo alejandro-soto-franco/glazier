@@ -21,9 +21,9 @@ glazier-core.workspace = true
 glazier-cuda = { workspace = true, optional = true }
 serde_json.workspace = true
 
-# The crates.io name `glazier` belongs to an unrelated crate, so the package
-# takes the suffix and the library and the binary keep the plain name: a
-# dependant still writes `use glazier::...` and still runs `glazier`.
+# An unrelated crate owns the crates.io name `glazier`, so the package
+# takes a suffix. The library and the binary keep the plain name, and a
+# dependant writes `use glazier::...` and runs `glazier`.
 [lib]
 name = "glazier"
 path = "src/lib.rs"

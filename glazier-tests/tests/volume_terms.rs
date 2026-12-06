@@ -1,10 +1,10 @@
 //! Every term the engine gained after the third axis went in, exercised in a
-//! volume rather than in a plane.
+//! volume.
 //!
 //! The generalisation was meant to be transparent: a plane keeps its old
 //! arithmetic because the out-of-plane offsets drop out. These check the other
-//! half of that claim, which is that the terms do something in the third axis
-//! rather than merely compiling there.
+//! half of that claim: the terms act in the third axis and
+//! do more than compile there.
 
 use glazier::Simulation;
 use glazier_core::field::{Exchange, Species};
@@ -147,7 +147,7 @@ fn a_cell_divides_across_its_own_axis_in_a_volume() {
     assert_eq!(died, 0);
     assert_eq!(sim.live_cells(), 2);
     assert_eq!(sim.volume, sim.recounted_volumes());
-    // The cut moved sites rather than making them.
+    // The cut moved sites and made none.
     assert_eq!(sim.volume[1] + sim.volume[2], 512);
 }
 

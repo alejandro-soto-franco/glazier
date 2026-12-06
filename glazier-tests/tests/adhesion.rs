@@ -1,4 +1,4 @@
-//! Adhesion stated as molecules rather than as a table of energies.
+//! Adhesion stated as molecules, in place of a table of energies.
 
 use glazier::Simulation;
 use glazier_core::Blueprint;
@@ -82,8 +82,8 @@ fn stated_directly(cell_cell: f64) -> String {
 
 #[test]
 fn a_molecule_description_runs_as_the_matrix_it_folds_to() {
-    // Folding is meant to be transparent, so the test is exact rather than
-    // statistical: the same seed on the same model has to reach the same
+    // Folding is meant to be transparent, so the test is exact.
+    // The same seed on the same model has to reach the same
     // lattice, whichever way the description said it.
     let molecules = Blueprint::from_json(&description(4.0, 1.0)).unwrap();
     let written_out = Blueprint::from_json(&stated_directly(6.0)).unwrap();

@@ -1,8 +1,7 @@
 //! xoshiro256++, one stream per site so the CPU and the GPU draw the same way.
 //!
-//! The generator is written out here rather than pulled from a crate because
-//! the CUDA kernel needs the identical arithmetic, and a kernel cannot call
-//! into a Rust dependency.
+//! The generator is written out in this crate. The CUDA kernel needs the
+//! identical arithmetic and cannot call into a Rust dependency.
 
 /// One xoshiro256++ stream.
 #[derive(Clone, Copy, Debug)]
@@ -11,7 +10,7 @@ pub struct Xoshiro {
 }
 
 impl Xoshiro {
-    /// Seed a stream from a 64-bit value through SplitMix64, which is what the
+    /// Seed a stream from a 64-bit value through SplitMix64, as the
     /// reference implementation recommends for filling the state.
     #[must_use]
     pub fn seed(seed: u64) -> Self {

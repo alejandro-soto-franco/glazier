@@ -7,8 +7,8 @@ population quantities: how many cells, how big, how far from target, how
 aligned, and how many disclinations the texture has.
 
 PhysiCell runs only when the description states a `physicell` block, since a
-contact energy has no counterpart in a centre-based model and the adhesion and
-repulsion strengths have to be stated rather than derived.
+contact energy has no counterpart in a centre-based model, so the block
+states the adhesion and repulsion strengths.
 """
 
 from __future__ import annotations

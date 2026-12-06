@@ -3,7 +3,7 @@
 use glazier::Simulation;
 use glazier_core::{CellType, Model};
 
-/// `connected` is stated per test rather than fixed, since the two terms want
+/// Each test states `connected` itself, because the two terms need
 /// different regimes: a drifting cell has to stay whole to be dragged, and a
 /// cell driven hard by its own memory can wrap medium into a ring that the
 /// connectivity veto then locks.

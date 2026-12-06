@@ -1,7 +1,7 @@
 """The model description every engine reads.
 
 `glazier` reads the same JSON file through its own deserialiser, so a
-disagreement between two runs is a disagreement about the model rather than
+disagreement between two runs is a disagreement about the model and not
 about the file. Anything an engine needs that the description does not state is
 a gap in the format. The CompuCell3D backend for it is `glazier.cc3d_backend`.
 """

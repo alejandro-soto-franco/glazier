@@ -107,7 +107,7 @@ fn death_takes_the_stated_fraction_over_many_steps() {
         sim.step();
     }
     let left = sim.live_cells() as f64;
-    // Survival after fifty steps at two percent a step is about 0.36.
+    // The fraction alive after fifty steps at two percent a step is about 0.36.
     let expected = started * 0.98_f64.powi(50);
     assert!(
         (left - expected).abs() < 0.35 * started,

@@ -123,8 +123,8 @@ impl Model {
         !self.nematic.is_empty() && self.types.iter().any(|t| t.lambda_nematic != 0.0)
     }
 
-    /// Whether the run keeps per-cell second moments, which the length term
-    /// and the nematic term both read.
+    /// Whether the run keeps per-cell second moments. The length term
+    /// and the nematic term both read them.
     #[must_use]
     pub fn tracks_moments(&self) -> bool {
         self.has_length_constraint() || self.has_nematic()
@@ -234,8 +234,8 @@ impl Model {
 
 impl Default for Model {
     /// A one-site medium-only lattice at a temperature that runs. It exists so
-    /// a caller states the terms it cares about and leaves the rest, which is
-    /// what keeps a new energy term from touching every call site.
+    /// a caller states the terms it cares about and leaves the rest. A new energy term
+    /// then touches no call site.
     fn default() -> Self {
         Self {
             species: Vec::new(),

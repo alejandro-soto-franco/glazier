@@ -2,7 +2,7 @@
 //!
 //! One file states the lattice, the cell types, the contact matrix, the
 //! initial condition, the schedule and the units. Anything an engine needs and
-//! this does not state is a gap in the format rather than a detail of the
+//! this does not state is a gap in the format and not a detail of the
 //! engine.
 
 use crate::field::{Exchange, Species};
@@ -31,9 +31,9 @@ fn one() -> usize {
 ///
 /// A cell type states how much of each molecule it presents, and the binding
 /// matrix says what a pair of them is worth. The contact energy between two
-/// types is then the stated one less what their molecules bind, which is a
-/// function of the two types alone and so collapses into the contact matrix
-/// before an engine ever sees it.
+/// types is then the stated one less what their molecules bind. That depends
+/// on the two types alone and collapses into the contact matrix before an
+/// engine sees it.
 ///
 /// Per-cell adhesion, where two cells of one type present different amounts
 /// and the amounts change as the cell runs, is a different thing and is not
@@ -43,7 +43,7 @@ pub struct Adhesion {
     /// The molecules, in the order the binding matrix indexes them.
     pub molecules: Vec<String>,
     /// Binding energies, row-major over the molecules and symmetric. A
-    /// positive entry binds, which lowers the contact energy.
+    /// positive entry binds and lowers the contact energy.
     pub binding: Vec<f64>,
 }
 
@@ -72,7 +72,7 @@ pub struct TypeSpec {
     /// Volume constraint strength.
     pub lambda_volume: f64,
     /// Amount of each named species added to every site the cell owns, per
-    /// step. A species the map leaves out is not secreted.
+    /// step. A species absent from the map has no secretion.
     #[serde(default)]
     pub secretion: BTreeMap<String, f64>,
     /// Fraction of each named species removed from every site the cell owns,
@@ -86,8 +86,8 @@ pub struct TypeSpec {
     #[serde(default)]
     pub presents: BTreeMap<String, f64>,
     /// Target surface in boundary bonds. Zero with `lambda_surface` zero
-    /// leaves the constraint out, which is what a description that says
-    /// nothing about surface means.
+    /// leaves the constraint out, as a description that says nothing about
+    /// surface intends.
     #[serde(default)]
     pub target_surface: f64,
     /// Surface constraint strength.
@@ -111,7 +111,7 @@ pub struct TypeSpec {
     /// Steps of memory a site keeps after this cell takes it.
     #[serde(default)]
     pub max_activity: f64,
-    /// Strength of the persistence that memory buys.
+    /// Strength of the persistence that the memory gives.
     #[serde(default)]
     pub lambda_activity: f64,
     /// A constant drift, stated per axis.
@@ -142,8 +142,8 @@ pub struct Initial {
     pub fractions: BTreeMap<String, f64>,
     /// A label field to start from, a `.npy` file of the lattice's shape with
     /// `0` the medium, resolved against the description's own directory. When
-    /// present it replaces the squares, which is how a run continues from a
-    /// previous one or starts from a segmented image.
+    /// present it replaces the squares. A run continues from a previous one
+    /// or starts from a segmented image this way.
     #[serde(default)]
     pub labels: Option<String>,
 }
@@ -182,7 +182,7 @@ pub struct Blueprint {
     /// Steps between label-field dumps.
     pub dump_every: u64,
     /// A nematic field, a `.npy` file of shape `(height, width, 2)` or
-    /// `(depth, height, width, 2)` holding `(Q_xx, Q_xy)` per site, resolved
+    /// `(depth, height, width, 2)` with `(Q_xx, Q_xy)` per site, resolved
     /// against the description's own directory. Absent is no field.
     #[serde(default)]
     pub nematic_field: Option<String>,
@@ -380,8 +380,8 @@ impl Blueprint {
     /// # Errors
     /// A message naming the parse failure or the inconsistency found. A
     /// secretion or uptake entry naming a species the description does not
-    /// state is an error rather than a silent zero, since a typo there would
-    /// otherwise read as a cell that secretes nothing.
+    /// state is an error. A silent zero would turn a typo into a cell that
+    /// secretes nothing.
     pub fn from_json(text: &str) -> Result<Self, String> {
         let bp: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
         let names: Vec<&str> = bp.types.iter().map(|t| t.name.as_str()).collect();

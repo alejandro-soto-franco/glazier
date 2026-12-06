@@ -1,7 +1,7 @@
 //! A local test for whether taking a site would break a cell in two.
 //!
 //! CompuCell3D's global connectivity plugin walks a cell's whole site graph on
-//! every copy attempt, which is serial by construction. The local test reads
+//! every copy attempt in a serial walk. The local test reads
 //! only the neighbourhood of the site being taken: if the sites around it that
 //! belong to the losing cell fall into more than one piece, the copy would
 //! pinch the cell there and is refused.

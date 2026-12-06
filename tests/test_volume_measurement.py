@@ -1,8 +1,8 @@
 """Measuring a volume: the analysis reads a plane, so a volume is sliced.
 
 Every measurement in `glazier.director` is written for a micrograph, which is a
-plane. A three-dimensional label field is therefore cut through the middle
-rather than projected: a projection would stack cells that never touched.
+plane. A three-dimensional label field is therefore cut through the middle.
+A projection would stack cells that never touched.
 """
 
 from __future__ import annotations

@@ -3,13 +3,13 @@
 //! Every site remembers how recently it was taken, and a copy is priced
 //! against the difference in that memory between the two sites it runs
 //! between. A cell that extends in one direction therefore leaves a trail of
-//! recent sites behind its front, and extending further along the same
-//! direction is the cheaper move: the cell polarises and travels, where a
-//! plain Potts cell only jiggles.
+//! recent sites behind its front. Extending further along the same
+//! direction is the lower-energy move, so the cell polarises and travels
+//! where a plain Potts cell only jiggles.
 //!
 //! This is the Act model of Niculescu, Textor and de Boer. The neighbourhood
-//! average is a geometric mean, which is zero as soon as one neighbour of the
-//! cell has forgotten, so the memory acts as a front rather than as a haze.
+//! average is a geometric mean and is zero as soon as one neighbour of the
+//! cell has forgotten. The memory is therefore a sharp front.
 
 use crate::lattice::Lattice;
 
@@ -52,7 +52,7 @@ impl Activity {
     /// Geometric mean of the activity over the sites of `label` around
     /// `site`, counting the site itself.
     ///
-    /// Zero when any of them has forgotten, which is what makes the memory a
+    /// Zero when any of them has forgotten, so the memory is a
     /// front. A site whose cell has no other site nearby reads its own value.
     #[must_use]
     pub fn neighbourhood_mean(&self, lattice: &Lattice, site: usize, label: u32) -> f64 {
