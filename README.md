@@ -253,3 +253,7 @@ manufactured reaction-diffusion certificate example. The required-device
 CUDA example exercises three species with different substep counts in 2D
 and 3D and fails if no physical device is available. These tests qualify
 specified manufactured configurations, not arbitrary biological models.
+
+Version 0.4.1: a CUDA-enabled wheel on a CPU-only host now returns a normal
+recoverable GPU initialisation error when the driver or NVRTC library is
+absent; the CPU path remains available. No lattice dynamics changed.

@@ -821,6 +821,16 @@ impl GpuSimulation {
         // chemistry would still print a tidy summary, and the numbers would be
         // wrong in a way no test on this side would catch.
 
+        // cudarc's lazy loader panics when a shared library is missing.
+        // Probe the actual driver/compiler libraries before asking it for a
+        // context so a CPU-only host receives an ordinary recoverable error.
+        // SAFETY: probe only the same libraries used by this backend.
+        if !unsafe { cudarc::driver::sys::is_culib_present() } {
+            return Err(GpuError::Driver("CUDA driver library unavailable".into()));
+        }
+        if !unsafe { cudarc::nvrtc::sys::is_culib_present() } {
+            return Err(GpuError::Driver("NVRTC library unavailable".into()));
+        }
         let ctx = CudaContext::new(0).map_err(driver)?;
         let stream = ctx.default_stream();
         let ptx = compile_ptx(KERNEL).map_err(driver)?;
