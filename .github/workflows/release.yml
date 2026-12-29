@@ -18,12 +18,19 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      publish_verified:
+        description: Publish the verified Glazier 0.4.0 Linux wheel
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   wheels:
+    if: github.event_name != 'workflow_dispatch' || !inputs.publish_verified
     name: wheels (${{ matrix.platform.os }} / ${{ matrix.platform.target }})
     runs-on: ${{ matrix.platform.runner }}
     strategy:
@@ -78,3 +85,29 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist
+
+
+  publish_verified:
+    name: Publish verified Glazier 0.4.0 wheel
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_verified && github.repository == 'alejandro-soto-franco/glazier'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: pypi
+    steps:
+      - name: Verify exact qualified release wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/tags/glazier-0.4.0 --jq .object.type)" = commit
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/tags/glazier-0.4.0 --jq .object.sha)" = c90eb3461f36cf33ab1dbf0f3d7e47711cad4e0f
+          mkdir dist
+          gh release download glazier-0.4.0 --repo "$GITHUB_REPOSITORY" --dir dist --pattern 'glazier-0.4.0-cp310-abi3-manylinux_2_28_x86_64.whl'
+          cd dist
+          echo '7a227a1de0a9e3251ded7a0132c5ded91d89e56ff578606f79f6ff596dc09919  glazier-0.4.0-cp310-abi3-manylinux_2_28_x86_64.whl' | sha256sum -c -
+          test "$(find . -maxdepth 1 -type f | wc -l)" = 1
+      - name: Publish exact qualified wheel
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
