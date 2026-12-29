@@ -18,7 +18,9 @@ fn model(sensitivity: f64) -> Model {
         chemotaxis: vec![vec![0.0], vec![sensitivity]],
         width: 64,
         height: 64,
-        contact: vec![0.0, 16.0, 16.0, 8.0],
+        // Preserve the original effective medium/cell contact of 8 now
+        // that medium is correctly assigned its own type.
+        contact: vec![0.0, 8.0, 8.0, 8.0],
         types: vec![
             CellType::default(),
             CellType {

@@ -32,7 +32,11 @@ fn base(seed: u64) -> Model {
 }
 
 /// One cell in the middle of an empty volume.
-fn lone_cell(model: Model) -> Simulation {
+fn lone_cell(mut model: Model) -> Simulation {
+    // The earlier lone-cell controls actually ran with medium contact 8,
+    // due to the medium type bug. State that regime explicitly.
+    model.contact[1] = 8.0;
+    model.contact[2] = 8.0;
     let mut sim = Simulation::tiled_grid(model, 8, 1, 1, 1).unwrap();
     for site in 0..sim.lattice.len() {
         let (x, y, z) = sim.lattice.coords(site);

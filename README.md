@@ -229,3 +229,27 @@ Per-cell adhesion is excluded: two cells of one type presenting different amount
 ## Licence
 
 MIT or Apache-2.0, at your option.
+
+### Correctness changes in 0.4
+
+The medium now always uses type zero in contact energies. Earlier releases
+initialized its type as one, so a model with a medium/cell contact distinct
+from cell/cell contact did not realize its stated Hamiltonian. Existing
+trajectories can change; to reproduce the previous effective contact for a
+single cell type, explicitly set the symmetric medium/cell entries to the
+old cell/cell coefficient. The exact tests include unequal coefficients and
+periodic multigraphs with repeated wrapped neighbors.
+
+For simultaneous diffusion and first-order decay, an explicit Euler
+substep has nonnegative weights when
+`2*d*D + decay <= N`, where `d` is spatial dimension and `N` is the
+number of substeps. Glazier now chooses that joint count and evaluates the
+nonnegative stencil directly. Omitted exchange tables mean zero exchange.
+The CUDA transport buffers alternate per species; an odd substep count no
+longer overwrites another species' more recent field.
+
+The source includes exact finite contact/volume/surface fixtures and a
+manufactured reaction-diffusion certificate example. The required-device
+CUDA example exercises three species with different substep counts in 2D
+and 3D and fails if no physical device is available. These tests qualify
+specified manufactured configurations, not arbitrary biological models.
