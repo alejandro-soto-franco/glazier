@@ -1180,7 +1180,7 @@ impl GpuSimulation {
                     .arg(&decay);
                 unsafe { launch.launch(*config) }.map_err(driver)?;
             }
-            if steps % 2 != 0 {
+            if !steps.is_multiple_of(2) {
                 let from = self.scratch.slice(offset..offset + sites as usize);
                 let mut to = self.fields.slice_mut(offset..offset + sites as usize);
                 self.stream.memcpy_dtod(&from, &mut to).map_err(driver)?;
