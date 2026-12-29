@@ -4,3 +4,7 @@ __pycache__/
 .pixi/
 .pytest_cache/
 figures/*.pdf
+
+# Native extension is built by maturin; never commit a stale binary.
+/python/glazier/_native*.so
+/python/glazier/_native*.pyd
