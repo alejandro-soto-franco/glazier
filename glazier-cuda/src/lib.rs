@@ -326,18 +326,19 @@ __global__ void field_diffuse(
     int y = (site % plane) / width;
     int z = site / plane;
 
-    float here = values[site];
-    float sum = values[(z * height + y) * width + wrap(x - 1, width)]
-              + values[(z * height + y) * width + wrap(x + 1, width)]
-              + values[(z * height + wrap(y - 1, height)) * width + x]
-              + values[(z * height + wrap(y + 1, height)) * width + x];
-    float faces = 4.0f;
+    float faces = depth > 1 ? 6.0f : 4.0f;
+    // Match the CPU's nonnegative joint diffusion-decay stencil. Roundoff
+    // in the central coefficient is clamped, not the transported field.
+    float next = fmaxf(0.0f, 1.0f - (faces * d + decay)) * values[site];
+    next += d * values[(z * height + y) * width + wrap(x - 1, width)];
+    next += d * values[(z * height + y) * width + wrap(x + 1, width)];
+    next += d * values[(z * height + wrap(y - 1, height)) * width + x];
+    next += d * values[(z * height + wrap(y + 1, height)) * width + x];
     if (depth > 1) {
-        sum += values[(wrap(z - 1, depth) * height + y) * width + x]
-             + values[(wrap(z + 1, depth) * height + y) * width + x];
-        faces = 6.0f;
+        next += d * values[(wrap(z - 1, depth) * height + y) * width + x];
+        next += d * values[(wrap(z + 1, depth) * height + y) * width + x];
     }
-    out[site] = here + d * (sum - faces * here) - decay * here;
+    out[site] = next;
 }
 
 __global__ void field_exchange(
@@ -1158,9 +1159,16 @@ impl GpuSimulation {
             let d = (self.model.species[index].diffusion / steps as f64) as f32;
             let decay = (self.model.species[index].decay / steps as f64) as f32;
             let offset = index * sites as usize;
-            for _ in 0..steps {
-                let from = self.fields.slice(offset..offset + sites as usize);
-                let mut to = self.scratch.slice_mut(offset..offset + sites as usize);
+            for step in 0..steps {
+                // Alternate only the current species' block. Swapping whole
+                // buffers here would restore stale data for every other species.
+                let (from_buffer, to_buffer) = if step % 2 == 0 {
+                    (&self.fields, &mut self.scratch)
+                } else {
+                    (&self.scratch, &mut self.fields)
+                };
+                let from = from_buffer.slice(offset..offset + sites as usize);
+                let mut to = to_buffer.slice_mut(offset..offset + sites as usize);
                 let mut launch = self.stream.launch_builder(&self.diffuse);
                 launch
                     .arg(&from)
@@ -1171,7 +1179,11 @@ impl GpuSimulation {
                     .arg(&d)
                     .arg(&decay);
                 unsafe { launch.launch(*config) }.map_err(driver)?;
-                std::mem::swap(&mut self.fields, &mut self.scratch);
+            }
+            if steps % 2 != 0 {
+                let from = self.scratch.slice(offset..offset + sites as usize);
+                let mut to = self.fields.slice_mut(offset..offset + sites as usize);
+                self.stream.memcpy_dtod(&from, &mut to).map_err(driver)?;
             }
         }
 

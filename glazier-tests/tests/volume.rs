@@ -82,7 +82,11 @@ fn the_bookkeeping_survives_a_run_in_a_volume() {
 fn a_cell_reaches_across_the_third_axis() {
     // With eighteen neighbours a copy can travel in z, so a sheet started one
     // layer deep spreads through the depth.
-    let mut sim = Simulation::tiled_grid(model(2), 8, 4, 4, 1).unwrap();
+    let mut m = model(2);
+    // Preserve the original effective interface energy of this motion test.
+    m.contact[1] = 8.0;
+    m.contact[2] = 8.0;
+    let mut sim = Simulation::tiled_grid(m, 8, 4, 4, 1).unwrap();
     let start_depth = |s: &Simulation| {
         s.lattice
             .labels

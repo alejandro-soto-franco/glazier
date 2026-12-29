@@ -11,7 +11,9 @@ fn model(max_activity: f64, lambda_activity: f64, external: [f64; 3], connected:
     Model {
         width: 96,
         height: 96,
-        contact: vec![0.0, 16.0, 16.0, 8.0],
+        // Preserve the original effective medium/cell contact of 8 now
+        // that medium is correctly assigned its own type.
+        contact: vec![0.0, 8.0, 8.0, 8.0],
         types: vec![
             CellType::default(),
             CellType {

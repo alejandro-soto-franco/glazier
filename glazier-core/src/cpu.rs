@@ -105,8 +105,11 @@ impl Simulation {
     /// Start a run from a tiled lattice of square cells, all of type 1.
     ///
     /// # Errors
-    /// Whatever [`Model::validate`] reports.
+    /// A zero tile side or whatever [`Model::validate`] reports.
     pub fn tiled(model: Model, side: usize) -> Result<Self, String> {
+        if side == 0 {
+            return Err("the tile side must be positive".into());
+        }
         let (nx, ny, nz) = (
             model.width / side,
             model.height / side,
@@ -118,7 +121,7 @@ impl Simulation {
     /// Start a run from `nx` by `ny` square cells. The rest is medium.
     ///
     /// # Errors
-    /// Whatever [`Model::validate`] reports.
+    /// A zero tile side or whatever [`Model::validate`] reports.
     pub fn tiled_grid(
         model: Model,
         side: usize,
@@ -127,6 +130,9 @@ impl Simulation {
         nz: usize,
     ) -> Result<Self, String> {
         model.validate()?;
+        if side == 0 {
+            return Err("the tile side must be positive".into());
+        }
         if model.n_types() < 2 {
             return Err("a tiled start needs a cell type beside the medium".into());
         }
@@ -195,12 +201,14 @@ impl Simulation {
         };
         let exchange = model.exchange.clone();
         let seed = model.seed;
+        let mut cell_type = vec![1; n + 1];
+        cell_type[0] = 0; // the medium is type 0, not the first cell type
         Self {
             model,
             lattice,
             volume,
             surface,
-            cell_type: vec![1; n + 1],
+            cell_type,
             moments,
             nematic_sum,
             activity: Activity::new(sites),

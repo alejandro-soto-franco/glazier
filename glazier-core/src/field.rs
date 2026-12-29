@@ -6,8 +6,8 @@
 //!
 //! Explicit diffusion is stable while `D dt / dx^2` stays at or below
 //! `1 / (2 n)` for `n` dimensions, so a stated diffusion constant sets the
-//! number of sub-steps. A model states physics and the engine finds a stable
-//! schedule.
+//! number of sub-steps. For simultaneous decay, nonnegative Euler weights
+//! require the combined bound 2*n*D + decay <= number of sub-steps.
 
 use crate::lattice::Lattice;
 
@@ -61,7 +61,7 @@ impl Fields {
             .collect::<Vec<_>>();
         let substeps = species
             .iter()
-            .map(|s| substeps_for(s.diffusion, dimensions))
+            .map(|s| substeps_for_diffusion_decay(s.diffusion, s.decay, dimensions))
             .collect();
         Self {
             species,
@@ -119,11 +119,14 @@ impl Fields {
             let values = &self.values[index];
             for here in 0..values.len() {
                 let (x, y, z) = lattice.coords(here);
-                let mut laplacian = -(faces.len() as f64) * values[here];
+                // Evaluate the nonnegative stencil directly, not as a
+                // cancellation-prone Laplacian plus an independent sink.
+                let centre = (1.0 - (faces.len() as f64 * d + decay)).max(0.0);
+                let mut next = centre * values[here];
                 for &(dx, dy, dz) in faces {
-                    laplacian += values[lattice.index(x + dx, y + dy, z + dz)];
+                    next += d * values[lattice.index(x + dx, y + dy, z + dz)];
                 }
-                self.scratch[here] = values[here] + d * laplacian - decay * values[here];
+                self.scratch[here] = next;
             }
         }
         self.values[index].copy_from_slice(&self.scratch);
@@ -136,7 +139,10 @@ impl Fields {
                 if label == 0 {
                     continue;
                 }
-                let spec = &exchange[cell_type[label as usize] as usize];
+                let Some(spec) = exchange.get(cell_type[label as usize] as usize) else {
+                    // An omitted optional exchange table means zero rates.
+                    continue;
+                };
                 let secreted = spec.secretion.get(index).copied().unwrap_or(0.0);
                 let taken = spec.uptake.get(index).copied().unwrap_or(0.0);
                 values[site] += secreted;
@@ -157,6 +163,20 @@ pub fn substeps_for(diffusion: f64, dimensions: usize) -> usize {
         return 1;
     }
     (diffusion / stability_limit(dimensions)).ceil().max(1.0) as usize
+}
+
+/// Nonnegative forward-Euler stencil for simultaneous diffusion and decay.
+/// Assumes finite nonnegative coefficients whose required count fits usize.
+/// The same count is shared with the device engine; CPU arithmetic evaluates
+/// the stencil directly to avoid subtractive cancellation.
+#[must_use]
+pub fn substeps_for_diffusion_decay(diffusion: f64, decay: f64, dimensions: usize) -> usize {
+    if decay == 0.0 {
+        return substeps_for(diffusion, dimensions);
+    }
+    (diffusion * (2.0 * dimensions.max(1) as f64) + decay)
+        .ceil()
+        .max(1.0) as usize
 }
 
 #[cfg(test)]

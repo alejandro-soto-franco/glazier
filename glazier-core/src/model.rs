@@ -162,6 +162,12 @@ impl Model {
         if n == 0 {
             return Err("a model needs at least the medium type".into());
         }
+        if n > u8::MAX as usize + 1 {
+            return Err("cell type count exceeds the u8 representation".into());
+        }
+        if self.contact.iter().any(|v| !v.is_finite()) {
+            return Err("contact energies must be finite".into());
+        }
         if self.contact.len() != n * n {
             return Err(format!(
                 "contact matrix is {} entries for {n} types, want {}",
@@ -186,10 +192,56 @@ impl Model {
                 self.neighbour_order
             ));
         }
-        if self.temperature <= 0.0 {
+        if !self.temperature.is_finite() || self.temperature <= 0.0 {
             return Err("the temperature must be positive".into());
         }
-        let sites = self.width * self.height * self.depth;
+        let sites = self
+            .width
+            .checked_mul(self.height)
+            .and_then(|plane| plane.checked_mul(self.depth))
+            .filter(|&count| count < u32::MAX as usize)
+            .ok_or("lattice size exceeds the u32 label and volume representation")?;
+        if self.nematic.iter().flatten().any(|v| !v.is_finite()) {
+            return Err("nematic field must be finite".into());
+        }
+        for (index, t) in self.types.iter().enumerate() {
+            if [
+                t.target_volume,
+                t.lambda_volume,
+                t.target_surface,
+                t.lambda_surface,
+                t.division_volume,
+                t.death_rate,
+                t.target_length,
+                t.lambda_length,
+                t.max_activity,
+                t.lambda_activity,
+                t.lambda_nematic,
+            ]
+            .into_iter()
+            .chain(t.external)
+            .any(|v| !v.is_finite())
+                || !(0.0..=1.0).contains(&t.death_rate)
+            {
+                return Err(format!(
+                    "type {index} has a nonfinite parameter or invalid death probability"
+                ));
+            }
+        }
+        for species in &self.species {
+            let scaled = species.diffusion * (2 * self.dimensions()) as f64 + species.decay;
+            if !species.diffusion.is_finite()
+                || species.diffusion < 0.0
+                || !(0.0..=1.0).contains(&species.decay)
+                || !species.initial.is_finite()
+                || species.initial < 0.0
+                || !scaled.is_finite()
+                || scaled >= usize::MAX as f64
+            {
+                return Err(format!("invalid field parameters for {}", species.name));
+            }
+        }
+
         if !self.nematic.is_empty() && self.nematic.len() != sites {
             return Err(format!(
                 "the nematic field has {} sites for a lattice of {sites}",
@@ -209,6 +261,9 @@ impl Model {
             ));
         }
         for (index, row) in self.chemotaxis.iter().enumerate() {
+            if row.iter().any(|v| !v.is_finite()) {
+                return Err(format!("type {index} has nonfinite chemotaxis"));
+            }
             if !row.is_empty() && row.len() != self.species.len() {
                 return Err(format!(
                     "type {index} states {} chemotactic sensitivities for {} species",
@@ -218,6 +273,11 @@ impl Model {
             }
         }
         for (index, spec) in self.exchange.iter().enumerate() {
+            if spec.secretion.iter().any(|v| !v.is_finite() || *v < 0.0)
+                || spec.uptake.iter().any(|v| !(0.0..=1.0).contains(v))
+            {
+                return Err(format!("type {index} has invalid exchange rates"));
+            }
             for (what, list) in [("secretion", &spec.secretion), ("uptake", &spec.uptake)] {
                 if !list.is_empty() && list.len() != self.species.len() {
                     return Err(format!(
