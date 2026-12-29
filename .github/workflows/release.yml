@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_verified:
-        description: Publish the verified Glazier 0.4.0 Linux wheel
+        description: Publish the verified Glazier 0.4.1 Linux wheel
         required: true
         type: boolean
         default: false
@@ -88,7 +88,7 @@ jobs:
 
 
   publish_verified:
-    name: Publish verified Glazier 0.4.0 wheel
+    name: Publish verified Glazier 0.4.1 wheel
     if: github.event_name == 'workflow_dispatch' && inputs.publish_verified && github.repository == 'alejandro-soto-franco/glazier'
     runs-on: ubuntu-latest
     permissions:
@@ -102,12 +102,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/tags/glazier-0.4.0 --jq .object.type)" = commit
-          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/tags/glazier-0.4.0 --jq .object.sha)" = c90eb3461f36cf33ab1dbf0f3d7e47711cad4e0f
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/tags/glazier-0.4.1 --jq .object.type)" = commit
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/tags/glazier-0.4.1 --jq .object.sha)" = be7e8f7d3acad6e8a079c3dfdac3458c61ab3344
           mkdir dist
-          gh release download glazier-0.4.0 --repo "$GITHUB_REPOSITORY" --dir dist --pattern 'glazier-0.4.0-cp310-abi3-manylinux_2_28_x86_64.whl'
+          gh release download glazier-0.4.1 --repo "$GITHUB_REPOSITORY" --dir dist --pattern 'glazier-0.4.1-cp310-abi3-manylinux_2_28_x86_64.whl'
           cd dist
-          echo '7a227a1de0a9e3251ded7a0132c5ded91d89e56ff578606f79f6ff596dc09919  glazier-0.4.0-cp310-abi3-manylinux_2_28_x86_64.whl' | sha256sum -c -
+          echo 'eb415c4155520c172b65d48762a8d7b3432e0c1e68812d731348c734221bc681  glazier-0.4.1-cp310-abi3-manylinux_2_28_x86_64.whl' | sha256sum -c -
           test "$(find . -maxdepth 1 -type f | wc -l)" = 1
       - name: Publish exact qualified wheel
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
