@@ -1,17 +1,24 @@
 # glazier
 
-Cellular Potts tissue simulation on the CPU and the GPU.
+![Rust · Cellular Potts](https://img.shields.io/badge/Rust-Cellular%20Potts-26675f?style=flat-square)
+
+Describe a layer of cells or a three-dimensional tissue in JSON. Glazier evolves the lattice on a CPU or GPU. The same description can be read by CompuCell3D and PhysiCell for comparisons between engines.
+
+The model includes contact and shape energies, chemotaxis, division and a connectivity check. The library takes its name from James Glazier.
+
+[Install](#install) · [Model](#model) · [Layout](#layout)
+
+<img src="figures/tissue.png" alt="Six tissue configurations produced by the serial engine" width="610">
+
+<details>
+<summary>Packages, documentation and build status</summary>
 
 [![crates.io](https://img.shields.io/crates/v/glazier-cpm.svg)](https://crates.io/crates/glazier-cpm)
 [![PyPI](https://img.shields.io/pypi/v/glazier.svg)](https://pypi.org/project/glazier/)
 [![docs.rs](https://docs.rs/glazier-cpm/badge.svg)](https://docs.rs/glazier-cpm)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#licence)
 
-glazier simulates a sheet or a block of cells on a periodic lattice. The model has contact, volume, surface and length energies, chemical fields that diffuse, chemotaxis, persistent motility, division, death and a connectivity veto. One JSON description drives this engine, CompuCell3D and PhysiCell for comparison.
-
-The name honours James Glazier, whose work with Graner and Hogeweg applied the Potts lattice to tissue.
-
-![Six descriptions on the serial engine](figures/tissue.png)
+</details>
 
 ## Install
 
@@ -29,18 +36,16 @@ glazier --model blueprints/monolayer.json --out runs/gpu --engine gpu
 
 The engine is Rust. A Python harness drives the other engines and measures their output. Both read the same descriptions.
 
-| Path | Contents |
-|---|---|
-| `glazier-core/` | lattice, energies, serial sweep, the Blueprint reader, the `.npy` writer |
-| `glazier-cuda/` | the checkerboard sweep on the device |
-| `glazier/` | the facade crate and the `glazier` binary |
-| `glazier-py/` | PyO3 bindings, built as `glazier._native` |
-| `glazier-tests/` | Rust integration tests |
-| `python/glazier/` | descriptions, engine backends, measurement |
-| `blueprints/` | model descriptions that every engine reads |
-| `bench/` | the round trip against mermin, and every engine on one description |
-| `sims/` | CompuCell3D models written directly, outside the Blueprint path |
-| `tests/` | Python tests, including the comparison of the two readers |
+- `glazier-core/` · lattice, energies, serial sweep, the Blueprint reader, the `.npy` writer
+- `glazier-cuda/` · the checkerboard sweep on the device
+- `glazier/` · the facade crate and the `glazier` binary
+- `glazier-py/` · PyO3 bindings, built as `glazier._native`
+- `glazier-tests/` · Rust integration tests
+- `python/glazier/` · descriptions, engine backends, measurement
+- `blueprints/` · model descriptions that every engine reads
+- `bench/` · the round trip against mermin, and every engine on one description
+- `sims/` · CompuCell3D models written directly, outside the Blueprint path
+- `tests/` · Python tests, including the comparison of the two readers
 
 A Blueprint is parsed twice, by serde and by `glazier.blueprint`. `tests/test_blueprint_conformance.py` compares the two field by field over every description in the tree, through the compiled module and through the binary.
 
@@ -52,18 +57,16 @@ The energy has four terms: a contact energy per unlike-label bond, `lambda (V - 
 
 One Monte Carlo step makes as many copy attempts as there are sites. The chemical fields then diffuse and decay, cells secrete into and take up from the sites they own, cells past their division volume split, and cells of a type with a death rate die. The engine refuses a copy that would empty a cell. A cell leaves the lattice only by dying. A cell with a chemotactic sensitivity prices each copy against the field at the two sites it runs between.
 
-| Description | What it exercises |
-|---|---|
-| `blueprints/monolayer.json` | contact and volume on four engines |
-| `blueprints/monolayer-surface.json` | the surface term against CompuCell3D |
-| `blueprints/monolayer-physicell.json` | the same model across a geometry class |
-| `blueprints/infection.json` | two fields, secretion and uptake, death |
-| `blueprints/immune-chemotaxis.json` | a cytokine, chemotaxis, the length term |
-| `blueprints/volume.json` | the same engine on a three-dimensional lattice |
+- `blueprints/monolayer.json` · contact and volume on four engines
+- `blueprints/monolayer-surface.json` · the surface term against CompuCell3D
+- `blueprints/monolayer-physicell.json` · the same model across a geometry class
+- `blueprints/infection.json` · two fields, secretion and uptake, death
+- `blueprints/immune-chemotaxis.json` · a cytokine, chemotaxis, the length term
+- `blueprints/volume.json` · the same engine on a three-dimensional lattice
 
 Two hundred steps of `infection.json` leave 229 of 256 cells alive with 2914 of virus and 654 of interferon on the lattice.
 
-![An epithelial sheet under infection](figures/infection.png)
+<img src="figures/infection.png" alt="An epithelial sheet under infection" width="610">
 
 ## GPU sweep
 
@@ -74,7 +77,7 @@ The device engine differs from the serial engine in two ways:
 - The serial engine draws targets with replacement and the device visits every site once per step.
 - The device reads a cell's volume before it prices a copy and writes the volume with an atomic afterwards. Several accepted copies on one cell within a colour each price their move against the same volume.
 
-The two engines therefore agree in distribution. `glazier-tests/tests/gpu_matches_cpu.rs` checks cell count, mean volume and the spread about target. The spreads stay within a quarter of each other.
+The comparison measures cell counts and volume distributions. `glazier-tests/tests/gpu_matches_cpu.rs` checks cell count, mean volume and the spread about target. The spreads stay within a quarter of each other.
 
 ## Benchmarks
 
@@ -89,9 +92,11 @@ The table times 100 Monte Carlo steps of cells of side 8 on an RTX 5060 Laptop G
 | 2048 x 2048 | 65536 | 14.402 | 0.097 | 148 |
 | 4096 x 4096 | 262144 | 135.620 | 0.446 | 304 |
 
-![Wall clock against lattice size](figures/speed.png)
+<img src="docs/readme/example.png" alt="Time on one CPU thread and on the RTX 5060 Laptop GPU for six lattice sizes. Both axes use logarithmic spacing." width="610">
 
-The kernel uses f32 throughout, since the card's fp64 rate is one seventy-first of its fp32 rate. The CPU reference uses f64.
+Six square lattices, with the side length doubling at each point. The vertical scale is logarithmic. The timings exclude GPU setup. [Figure source](docs/readme/example.tex)
+
+The GPU uses `f32` and the CPU reference uses `f64`. On this card the double-precision rate is one seventy-first of the single-precision rate.
 
 The random draws are counter-based. Each is a hash of site, step, colour and index. No generator state is stored. A xoshiro256++ state per site moved 64 bytes per site per colour, more traffic than the lattice itself, and ran 1.7 times slower on a card limited by bandwidth.
 
@@ -116,7 +121,9 @@ A coordinate wraps by comparison, because every caller steps one neighbour offse
 | Net charge | 0.000 | 0.000 | 0.000 | 0.000 |
 | Seconds | 0.260 | 0.146 | 0.106 | 1.254 |
 
-![Engine comparison](figures/engines.png)
+<img src="docs/readme/area.png" width="610" alt="Area deviations are 1.57, 1.58, 2.07 and 5.73 for the four engines.">
+
+The comparison uses 256 cells in a 128 by 128 domain. [All six comparisons](figures/engines.png) · [Figure source](docs/readme/area.tex)
 
 Cell count and net charge agree across all four engines. Cell shape differs: a Potts cell is an irregular polygon at eccentricity 0.4 and a PhysiCell agent is a disc at 0.04. The orientational quantities in the PhysiCell column describe its rasterisation.
 
@@ -177,7 +184,7 @@ Over 400 steps a cell at `max_activity` 20 and `lambda_activity` 60 travels more
 
 Drift: a force per axis whose work is the displacement along it. A cell with a drift travels that way whatever its neighbours do, and needs `"connected": true` to stay whole while dragged.
 
-![Displacement under the memory term](figures/motility.png)
+<img src="figures/motility.png" alt="Displacement under the memory term" width="610">
 
 Both terms take their parameters from the volume constraint. The memory bonus is bounded by `lambda_activity`. A value far past `lambda_volume` inflates the cell without moving it. A cell driven hard enough can wrap medium into a ring that the connectivity veto then locks. `blueprints/immune-motile.json` gives a working regime.
 
@@ -211,14 +218,12 @@ Per-cell adhesion is excluded: two cells of one type presenting different amount
 
 `python/glazier` reads a description, drives CompuCell3D and PhysiCell through their own interfaces, and measures the output of any engine on one lattice.
 
-| Module | Contents |
-|---|---|
-| `blueprint.py` | the description, read as the Rust engine reads it |
-| `cc3d_backend.py` | CompuCell3D backend |
-| `physicell_backend.py` | PhysiCell backend, and the rasterisation that makes it comparable |
-| `director.py` | per-cell ellipse, Q tensor, director, nematic order, disclination charge |
-| `render.py` | a label field as a two-channel fluorescence image at microscopy resolution |
-| `compare.py` | angle residuals mod pi, and the axis-convention test |
+- `blueprint.py` · the description, read as the Rust engine reads it
+- `cc3d_backend.py` · CompuCell3D backend
+- `physicell_backend.py` · PhysiCell backend, and the rasterisation that makes it comparable
+- `director.py` · per-cell ellipse, Q tensor, director, nematic order, disclination charge
+- `render.py` · a label field as a two-channel fluorescence image at microscopy resolution
+- `compare.py` · angle residuals mod pi, and the axis-convention test
 
 `bench/roundtrip.py` sends a simulated tissue through mermin and scores the recovered director against the one the model was given, at 0.34 degrees median over 121 cells.
 
@@ -233,12 +238,12 @@ MIT or Apache-2.0, at your option.
 ### Correctness changes in 0.4
 
 The medium now always uses type zero in contact energies. Earlier releases
-initialized its type as one, so a model with a medium/cell contact distinct
-from cell/cell contact did not realize its stated Hamiltonian. Existing
+initialised its type as one, so a model with a medium/cell contact distinct
+from cell/cell contact did not realise its stated Hamiltonian. Existing
 trajectories can change; to reproduce the previous effective contact for a
 single cell type, explicitly set the symmetric medium/cell entries to the
 old cell/cell coefficient. The exact tests include unequal coefficients and
-periodic multigraphs with repeated wrapped neighbors.
+periodic multigraphs with repeated wrapped neighbours.
 
 For simultaneous diffusion and first-order decay, an explicit Euler
 substep has nonnegative weights when

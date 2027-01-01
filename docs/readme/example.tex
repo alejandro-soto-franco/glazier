@@ -1,0 +1,45 @@
+% pdflatex example.tex
+% pdftocairo -png -singlefile -scale-to 1480 example.pdf example
+\documentclass[11pt,border=7pt]{standalone}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ResearchBlue}{HTML}{2F5D9E}
+\definecolor{ResearchOrange}{HTML}{C0662B}
+\definecolor{ResearchGreen}{HTML}{3C8D5A}
+\definecolor{ResearchRed}{HTML}{A8322D}
+\definecolor{ResearchGrid}{HTML}{E5E7EA}
+\newcommand{\ResearchFigureFont}{\fontencoding{OT1}\fontfamily{cmr}\selectfont}
+\pgfplotsset{
+  research axis/.style={
+    scale only axis,
+    axis line style={black},
+    axis x line*=bottom,
+    axis y line*=left,
+    tick style={black},
+    tick align=outside,
+    xmajorgrids,
+    grid style={ResearchGrid},
+    tick label style={font=\ResearchFigureFont\footnotesize, text=black},
+    label style={font=\ResearchFigureFont\small, text=black},
+    every axis plot/.append style={line width=0.9pt}
+  }
+}
+
+\usetikzlibrary{arrows.meta,calc}
+\colorlet{b}{ResearchBlue}
+\colorlet{o}{ResearchOrange}
+\colorlet{g}{ResearchGrid}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt,>=Stealth,line cap=round,line join=round]
+\path[use as bounding box] (0,0) rectangle (264,176);
+\node[font=\bfseries] at (132,166) {Time for 100 Monte Carlo steps};
+
+\begin{axis}[research axis,at={(44pt,40pt)},width=198pt,height=94pt,ymode=log,xmin=-.25,xmax=5.25,ymin=.0008,ymax=270,xtick={0,1,2,3,4,5},xticklabels={128,256,512,1024,2048,4096},ytick={.001,.1,10,100},xlabel={Lattice side (sites)},ylabel={Time (s)},legend style={draw=none,at={(.5,1.02)},anchor=south,legend columns=2,font=\small},xlabel style={yshift=2pt},ylabel style={yshift=-2pt}]
+\addplot[b,mark=*,thick] coordinates {(0,.043)(1,.171)(2,.772)(3,3.146)(4,14.402)(5,135.620)};
+\addplot[o,mark=square*,thick,dashed] coordinates {(0,.002)(1,.002)(2,.007)(3,.024)(4,.097)(5,.446)};
+\legend{One CPU thread,RTX 5060 Laptop}
+\end{axis}
+
+\end{tikzpicture}
+\end{document}

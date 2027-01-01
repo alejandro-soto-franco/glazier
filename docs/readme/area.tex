@@ -1,0 +1,53 @@
+% pdflatex area.tex
+% pdftocairo -png -singlefile -scale-to 1480 area.pdf area
+\documentclass[11pt,border=7pt]{standalone}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ResearchBlue}{HTML}{2F5D9E}
+\definecolor{ResearchOrange}{HTML}{C0662B}
+\definecolor{ResearchGreen}{HTML}{3C8D5A}
+\definecolor{ResearchRed}{HTML}{A8322D}
+\definecolor{ResearchGrid}{HTML}{E5E7EA}
+\newcommand{\ResearchFigureFont}{\fontencoding{OT1}\fontfamily{cmr}\selectfont}
+\pgfplotsset{
+  research axis/.style={
+    scale only axis,
+    axis line style={black},
+    axis x line*=bottom,
+    axis y line*=left,
+    tick style={black},
+    tick align=outside,
+    xmajorgrids,
+    grid style={ResearchGrid},
+    tick label style={font=\ResearchFigureFont\footnotesize, text=black},
+    label style={font=\ResearchFigureFont\small, text=black},
+    every axis plot/.append style={line width=0.9pt}
+  }
+}
+
+\usetikzlibrary{arrows.meta,calc}
+\colorlet{b}{ResearchBlue}
+\colorlet{o}{ResearchOrange}
+\colorlet{g}{ResearchGrid}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt,>=Stealth,line cap=round,line join=round]
+\path[use as bounding box] (0,0) rectangle (264,176);
+\node[font=\bfseries] at (132,166) {Area error across four engines};
+
+\draw[->] (94,35)--(253,35);
+\foreach \x/\t in {94/0,144/2,194/4,244/6}{
+ \draw[g] (\x,36)--(\x,149);\draw (\x,32)--(\x,36);
+ \node[below] at (\x,31){$\t$};}
+\node at (132,7){RMS deviation from target area (sites)};
+\foreach \i/\lbl/\v/\col in {0/{CompuCell3D}/1.57/b,1/{Glazier CPU}/1.58/b,2/{Glazier GPU}/2.07/b,3/{PhysiCell}/5.73/o}{
+ \pgfmathsetmacro{\yy}{137-27*\i}
+ \node[left] at (91,\yy){\lbl};
+ \draw[\col,line width=2pt] (94,\yy)--(94+25*\v,\yy);
+ \ifnum\i<3 \fill[\col] (94+25*\v,\yy) circle(3pt);
+ \else \fill[\col] (91+25*\v,\yy-3) rectangle ++(6,6);\fi
+ \ifnum\i=3 \node[above] at (94+25*\v,\yy+4){$\v$};
+ \else \node[right] at (99+25*\v,\yy){$\v$};\fi}
+
+\end{tikzpicture}
+\end{document}
